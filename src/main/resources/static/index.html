@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eFileFlow - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container" style="max-width: 420px;">
+    <div class="card">
+        <h2>eFileFlow</h2>
+        <p class="muted">Digital government file workflow</p>
+        <label for="username">Username</label>
+        <input id="username" autocomplete="username">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password">
+        <button id="loginBtn">Login</button>
+        <p id="message"></p>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+    if (getToken()) {
+        window.location.href = 'files.html';
+    }
+
+    async function login() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        try {
+            const data = await api('/api/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ username, password })
+            });
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('username', data.username);
+            localStorage.setItem('fullName', data.fullName);
+            localStorage.setItem('role', data.role);
+            window.location.href = 'files.html';
+        } catch (error) {
+            showMessage('message', error.message, true);
+        }
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', login);
+    document.getElementById('password').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            login();
+        }
+    });
+</script>
+</body>
+</html>

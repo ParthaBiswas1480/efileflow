@@ -1,0 +1,91 @@
+:root {
+    --bg: #1e1f22;
+    --panel: #2b2d31;
+    --panel2: #35373c;
+    --border: #44464c;
+    --text: #e6e6e6;
+    --muted: #9aa0a6;
+    --accent: #4f9cf9;
+    --ok: #3fb950;
+    --danger: #e5534b;
+    --warn: #d29922;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+a { color: var(--accent); }
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.navbar a { color: var(--text); font-weight: bold; text-decoration: none; font-size: 18px; }
+
+.container { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+
+.card { background: var(--panel); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+
+label { display: block; color: var(--muted); font-size: 13px; }
+
+input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0 14px;
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+textarea { min-height: 90px; resize: vertical; }
+
+button {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button.ok { background: var(--ok); }
+button.danger { background: var(--danger); }
+button.secondary { background: #565961; }
+
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.row > * { flex: 1; min-width: 150px; }
+.row button { flex: 0 0 auto; margin-bottom: 14px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
+th { color: var(--muted); font-weight: normal; }
+
+.badge { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; background: #565961; }
+.badge.SUBMITTED { background: #1f4e8c; }
+.badge.UNDER_REVIEW { background: #8a6d1d; }
+.badge.APPROVED { background: #1e6b34; }
+.badge.REJECTED { background: #8c2a25; }
+.badge.RETURNED { background: #7a4b1d; }
+
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+.success { color: var(--ok); }
+.hidden { display: none; }
+.pre { white-space: pre-wrap; }

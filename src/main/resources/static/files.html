@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eFileFlow - Files</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="navbar" id="navbar"></div>
+
+<div class="container">
+    <div class="card hidden" id="createCard">
+        <h3>Create new file</h3>
+        <label for="subject">Subject</label>
+        <input id="subject" maxlength="200">
+        <label for="description">Description</label>
+        <textarea id="description"></textarea>
+        <button id="createBtn">Submit file</button>
+        <p id="createMessage"></p>
+    </div>
+
+    <div class="card">
+        <h3>Files</h3>
+        <div class="row">
+            <div>
+                <label for="statusFilter">Status</label>
+                <select id="statusFilter">
+                    <option value="">All</option>
+                    <option>SUBMITTED</option>
+                    <option>UNDER_REVIEW</option>
+                    <option>APPROVED</option>
+                    <option>REJECTED</option>
+                    <option>RETURNED</option>
+                </select>
+            </div>
+            <div>
+                <label for="searchBox">Tracking ID</label>
+                <input id="searchBox" placeholder="e.g. 00001">
+            </div>
+            <button id="searchBtn">Search</button>
+        </div>
+        <p id="listMessage"></p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Tracking ID</th><th>Subject</th><th>Status</th>
+                    <th>Created by</th><th>Officer</th><th>Created</th>
+                </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+    requireLogin();
+    renderNavbar();
+    const user = getUser();
+
+    if (user.role === 'CLERK') {
+        document.getElementById('createCard').classList.remove('hidden');
+    }
+
+    async function loadFiles() {
+        const params = new URLSearchParams();
+        const status = document.getElementById('statusFilter').value;
+        const search = document.getElementById('searchBox').value.trim();
+        if (status) { params.append('status', status); }
+        if (search) { params.append('search', search); }
+
+        try {
+            const files = await api('/api/files?' + params.toString());
+            const rows = document.getElementById('rows');
+            if (files.length === 0) {
+                rows.innerHTML = '<tr><td colspan="6" class="muted">No files found</td></tr>';
+            } else {
+                rows.innerHTML = files.map(function (file) {
+                    return '<tr>' +
+                        '<td><a href="file.html?id=' + esc(file.id) + '">' + esc(file.trackingId) + '</a></td>' +
+                        '<td>' + esc(file.subject) + '</td>' +
+                        '<td>' + badge(file.status) + '</td>' +
+                        '<td>' + esc(file.createdBy) + '</td>' +
+                        '<td>' + esc(file.assignedOfficer || '-') + '</td>' +
+                        '<td>' + formatDate(file.createdAt) + '</td>' +
+                        '</tr>';
+                }).join('');
+            }
+            document.getElementById('listMessage').textContent = '';
+        } catch (error) {
+            showMessage('listMessage', error.message, true);
+        }
+    }
+
+    async function createFile() {
+        const subject = document.getElementById('subject').value.trim();
+        const description = document.getElementById('description').value.trim();
+        try {
+            const file = await api('/api/files', {
+                method: 'POST',
+                body: JSON.stringify({ subject, description })
+            });
+            document.getElementById('subject').value = '';
+            document.getElementById('description').value = '';
+            showMessage('createMessage', 'File created: ' + file.trackingId, false);
+            loadFiles();
+        } catch (error) {
+            showMessage('createMessage', error.message, true);
+        }
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', loadFiles);
+    document.getElementById('createBtn').addEventListener('click', createFile);
+    loadFiles();
+</script>
+</body>
+</html>

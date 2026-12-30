@@ -1,0 +1,1 @@
+ALTER TABLE government_files ADD COLUMN version BIGINT NOT NULL DEFAULT 0;
